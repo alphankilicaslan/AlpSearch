@@ -532,6 +532,8 @@ fn run_app(args: &[String]) {
     let background = args.iter().any(|a| a.eq_ignore_ascii_case("--background"));
     let restarted = args.iter().any(|a| a.eq_ignore_ascii_case("--restarted"));
     alp_common::log::install_crash_guard("AlpSearch", APP);
+    // Çökerse arka planda kendini yeniden başlatır (pencere açmadan).
+    alp_common::log::set_restart_on_crash("--background");
     let mut guard = single_instance::acquire(APP);
     if guard.is_none() && restarted {
         for _ in 0..30 {
@@ -621,7 +623,11 @@ fn run_app(args: &[String]) {
         }
     });
 
-    update::spawn_auto_update("alpsearch", VERSION, true);
+    // Sürekli açık kalan uygulama: açılışta ve 6 saatte bir güncelleme denetimi (oyun sırasında uygulanmaz).
+    std::thread::spawn(|| loop {
+        update::spawn_auto_update("alpsearch", VERSION, true);
+        std::thread::sleep(std::time::Duration::from_secs(6 * 3600));
+    });
 
     if !background {
         ui::post(ui::WM_TOGGLE, 1);
