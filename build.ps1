@@ -3,8 +3,8 @@ param([string]$Version = "")
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 if ($Version) {
-    $toml = Get-Content Cargo.toml -Raw
-    $toml = [regex]::Replace($toml, '(?m)^version = "[^"]+"', "version = `"$Version`"", 1)
+    $toml = Get-Content Cargo.toml -Raw -Encoding UTF8
+    $toml = ([regex]'(?m)^version = "[^"]+"').Replace($toml, "version = `"$Version`"", 1)  # yalnizca [package] surumu
     [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot 'Cargo.toml'), $toml, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "Sürüm $Version olarak ayarlandı."
 }
